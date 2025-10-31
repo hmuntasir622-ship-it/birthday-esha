@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday — তোমার জন্য</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#0f172a;--card:#0b1220;--accent:#ff6b81;--glass:rgba(255,255,255,0.06)}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:'Poppins',system-ui,Segoe UI,Roboto,Arial;}
+    body{background:linear-gradient(180deg,#071025 0%, #081229 50%, #111827 100%);display:flex;align-items:center;justify-content:center;padding:32px;color:#e6eef8}
+    .wrap{width:100%;max-width:980px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.08));border-radius:20px;padding:28px;box-shadow:0 10px 30px rgba(2,6,23,0.7);position:relative;overflow:hidden}
+    .top{display:flex;gap:20px;align-items:center}
+    .photo{width:180px;height:180px;border-radius:16px;background:linear-gradient(135deg,var(--glass),rgba(255,255,255,0.02));display:flex;align-items:center;justify-content:center;overflow:hidden;border:3px solid rgba(255,255,255,0.03)}
+    .photo img{width:100%;height:100%;object-fit:cover}
+    .content{flex:1}
+    h1{margin:0;font-size:28px;letter-spacing:0.2px}
+    p.lead{margin:8px 0 18px;color:#cfe8ff}
+    .message-box{background:rgba(255,255,255,0.02);padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);min-height:120px}
+    .controls{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    button{background:linear-gradient(90deg,var(--accent),#ff9fb5);border:none;color:#071025;padding:10px 14px;border-radius:10px;font-weight:600;cursor:pointer}
+    .muted{background:transparent;border:1px solid rgba(255,255,255,0.06);color:#cfe8ff;padding:9px 12px;border-radius:10px}
+    input[type=file]{display:none}
+    .small{font-size:13px;color:#bcd7ff}
+    .hearts{position:absolute;right:-40px;top:-60px;opacity:0.12;filter:blur(6px)}
+    /* floating hearts */
+    .heart{position:absolute;left:20%;top:10%;width:22px;height:22px;background:var(--accent);transform:rotate(-45deg);border-radius:4px}
+    .heart:before,.heart:after{content:'';position:absolute;width:22px;height:22px;border-radius:50%;background:var(--accent)}
+    .controls-row{display:flex;gap:10px;align-items:center}
+    footer{margin-top:18px;font-size:13px;color:#9fb7d9;display:flex;justify-content:space-between;align-items:center}
+    .big-message{font-size:22px;margin-top:16px;color:#fff;text-shadow:0 6px 22px rgba(0,0,0,0.6)}
+    /* confetti canvas full area */
+    #confetti{position:absolute;inset:0;pointer-events:none}
+    /* responsive */
+    @media(max-width:720px){.top{flex-direction:column;align-items:center}.photo{width:140px;height:140px}}
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="wrap" id="card">
+    <div class="hearts" aria-hidden>
+      <svg width="260" height="260" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s-6.716-4.654-9.077-7.014C-0.227 11.107 1.14 6.2 4.828 5.1 7.033 4.36 9.28 5.6 10 7.5c0.72-1.9 2.967-3.14 5.172-2.4 3.687 1.1 5.055 6.007 1.905 8.886C18.716 16.346 12 21 12 21z" fill="#ff6b81"></path></svg>
+    </div>
+
+    <div class="top">
+      <label class="photo" id="photoLabel" title="Upload a photo">
+        <img id="photo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='400'><rect width='100%' height='100%' fill='%230b1220'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23a0bcd9' font-size='20'>আপনার ছবি এখানেই</text></svg>" alt="photo">
+        <input id="photoInput" type="file" accept="image/*">
+      </label>
+
+      <div class="content">
+        <h1 id="title">শুভ জন্মদিন, <span id="name">প্রিয়া</span> 🎂</h1>
+        <p class="lead">আজকের দিনটা তুমি—আমার হাসি, আমার আশা। তোমার জন্য ছোট্ট একটা সারপ্রাইজ ওয়েবপেজ বানালাম।</p>
+
+        <div class="message-box" id="messageBox">
+          <div class="big-message" id="bigMsg">তুমি আমার জীবনের আলো — আজকের দিনটা তোমাকে দিতে চাই সমস্ত ভালোবাসা।</div>
+        </div>
+
+        <div class="controls">
+          <div class="controls-row">
+            <button id="playBtn">🎵 গান চালাও</button>
+            <button class="muted" id="pauseBtn">⏸️ থামাও</button>
+            <label class="muted" for="audioInput" style="cursor:pointer;padding:9px 12px;border-radius:10px">🔊 গান আপলোড</label>
+            <input id="audioInput" type="file" accept="audio/*" style="display:none">
+          </div>
+
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <button id="editBtn" class="muted">✍️ কাস্টমাইজ করো</button>
+            <button id="fullBtn">🔍 ফুল স্ক্রিন</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer>
+      <div class="small">এই পেইজটি স্থানীয়ভাবে চালাতে: ফাইল ডাবল‑ক্লিক করে খুলবেন। হোস্ট করতে GitHub Pages ব্যবহার করুন।</div>
+      <div class="small">Made with ❤</div>
+    </footer>
+  </div>
+
+  <audio id="audio" loop preload="none"></audio>
+
+  <script>
+    // -- basic DOM references
+    const nameEl = document.getElementById('name');
+    const titleEl = document.getElementById('title');
+    const bigMsg = document.getElementById('bigMsg');
+    const photoInput = document.getElementById('photoInput');
+    const photo = document.getElementById('photo');
+    const audio = document.getElementById('audio');
+    const audioInput = document.getElementById('audioInput');
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const editBtn = document.getElementById('editBtn');
+    const fullBtn = document.getElementById('fullBtn');
+
+    // -- defaults (change these if you want)
+    let wifeName = 'প্রিয়া';
+    let messageText = 'তুমি আমার জীবনের আলো — আজকের দিনটা তোমাকে দিতে চাই সমস্ত ভালোবাসা।';
+
+    // apply defaults
+    nameEl.textContent = wifeName;
+    bigMsg.textContent = messageText;
+
+    // photo upload
+    photoInput.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      photo.src = url;
+    });
+    document.getElementById('photoLabel').addEventListener('click', ()=> photoInput.click());
+
+    // audio upload
+    audioInput.addEventListener('change', e=>{
+      const file = e.target.files && e.target.files[0];
+n      if (!file) return;
+      const url = URL.createObjectURL(file);
+      audio.src = url;
+      audio.play().catch(()=>{});
+    });
+
+    playBtn.addEventListener('click', ()=> audio.play().catch(()=>alert('কোনো গান আপলোড করুন অথবা ব্রাউজারে অটোপ্লে ব্লক হতে পারে।')));
+    pauseBtn.addEventListener('click', ()=> audio.pause());
+
+    // fullscreen
+    fullBtn.addEventListener('click', ()=>{
+      const el = document.documentElement;
+      if (!document.fullscreenElement) el.requestFullscreen().catch(()=>{});
+      else document.exitFullscreen();
+    });
+
+    // edit flow: quick prompt boxes for name and message
+    editBtn.addEventListener('click', ()=>{
+      const newName = prompt('আপনার স্ত্রীর নাম লিখুন:', wifeName) || wifeName;
+      const newMsg = prompt('একটি সংক্ষিপ্ত বার্তা লিখুন:', messageText) || messageText;
+      wifeName = newName.trim();
+      messageText = newMsg.trim();
+      nameEl.textContent = wifeName;
+      bigMsg.textContent = messageText;
+      titleEl.scrollIntoView({behavior:'smooth'});
+      burstConfetti();
+    });
+
+    // Simple confetti implementation
+    const confettiCanvas = document.getElementById('confetti');
+    const ctx = confettiCanvas.getContext('2d');
+    let W, H, confettis = [];
+    function resize(){W = confettiCanvas.width = innerWidth; H = confettiCanvas.height = innerHeight;}
+    addEventListener('resize', resize); resize();
+
+    function random(min,max){return Math.random()*(max-min)+min}
+    function createConfetti(){
+      const count = 40;
+      for(let i=0;i<count;i++){
+        confettis.push({x:random(0,W),y:random(-H,0),vx:random(-1,1),vy:random(2,6),size:random(6,14),rot:random(0,360),speed:random(0.02,0.08)})
+      }
+    }
+    function updateConfetti(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=0;i<confettis.length;i++){
+        const p = confettis[i];
+        p.y += p.vy; p.x += p.vx; p.rot += p.speed*10;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = `hsl(${(p.size*20)%360} 90% 60%)`;
+        ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size*0.6);
+        ctx.restore();
+        if(p.y>H+50){confettis.splice(i,1); i--;}
+      }
+      requestAnimationFrame(updateConfetti);
+    }
+    function burstConfetti(){ createConfetti(); }
+    updateConfetti();
+
+    // small celebratory burst on load
+    setTimeout(burstConfetti,600);
+
+    // Accessibility: keyboard shortcut E to edit
+    addEventListener('keydown', e=>{ if(e.key.toLowerCase()==='e') editBtn.click(); if(e.key==='f') fullBtn.click(); });
+
+    // small helper: disable right-click-saves if desired (optional)
+    //document.addEventListener('contextmenu', e=>e.preventDefault());
+
+    // Notes to user (visible in source):
+    // - To customize default name/message change wifeName and messageText variables near top of this script.
+    // - To add a background song by default, place a file named "birthday.mp3" next to this HTML and set audio.src = 'birthday.mp3';
+    // - To host: upload this single HTML file to GitHub Pages or any static host.
+  </script>
+</body>
+</html>
